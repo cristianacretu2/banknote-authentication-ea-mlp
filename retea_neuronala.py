@@ -32,3 +32,18 @@ def calculeazaRetea(intrari, ponderi, biasuri):
     stratIesire = calculeazaStrat(strat2,ponderi[2],biasuri[2],sigmoid)
 
     return stratIesire[0]
+
+def generare_ponderi_biasuri():
+    ponderi = [
+        [[random.uniform(-1, 1) for i in range(4)] for j in range(8)],
+        [[random.uniform(-1, 1) for i in range(8)] for j in range(4)],
+        [[random.uniform(-1, 1) for i in range(4)]]
+    ]
+
+    biasuri = [
+        [random.uniform(-1, 1) for i in range(8)],
+        [random.uniform(-1, 1) for i in range(4)],
+        [random.uniform(-1, 1)]
+    ]
+
+    return ponderi, biasuri
