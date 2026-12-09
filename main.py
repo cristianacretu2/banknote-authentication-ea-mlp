@@ -2,6 +2,74 @@ from dataset import pregatireDate, calculeazaMedii, calculeazaDeviatiiStd, stand
 from algoritm_evolutiv import ReteaNeuronala, EvolutionaryAlgorithm
 from retea_neuronala import calculeazaRetea
 import json
+import sys
+from datetime import datetime
+
+
+def afiseazaRezultate(titlu, X, y, ponderi, bias, nr_exemple=20):
+    # ruleaza reteaua pe fiecare exemplu si afiseaza rezultatele
+    print()
+    print("=" * 60)
+    print(titlu)
+    print("=" * 60)
+    print(f"{'Nr':>5} | {'Iesire retea':>12} | {'Predictie':>9} | {'Real':>4} | Rezultat")
+    print("-" * 60)
+
+    corecte = 0
+    matrice = [[0, 0], [0, 0]] # matrice[real][predictie]
+    greseli_neafisate = []
+
+    for i in range(len(X)):
+        rezultat = calculeazaRetea(X[i], ponderi, bias)
+
+        if rezultat > 0.5:
+            predictie = 1
+        else:
+            predictie = 0
+
+        if predictie == y[i]:
+            corecte += 1
+            stare = "corect"
+        else:
+            stare = "GRESIT"
+
+        matrice[y[i]][predictie] += 1
+
+        linie = f"{i + 1:>5} | {rezultat:>12.4f} | {predictie:>9} | {y[i]:>4} | {stare}"
+        if i < nr_exemple:
+            print(linie) # primele exemple se afiseaza mereu
+        elif stare == "GRESIT":
+            greseli_neafisate.append(linie) # dupa ele, doar exemplele gresite
+
+    if len(greseli_neafisate) > 0:
+        print(f" dupa primele {nr_exemple} exemple se afiseaza doar cele gresite ")
+        for linie in greseli_neafisate:
+            print(linie)
+
+    gresite = len(X) - corecte
+    acuratete = corecte / len(X)
+
+    print("-" * 60)
+    print(f"Predictii corecte: {corecte} din {len(X)}")
+    print(f"Predictii gresite: {gresite} din {len(X)}")
+    print(f"Acuratete: {acuratete * 100:.2f}%")
+    print()
+    print("Matricea de confuzie:")
+    print(f"{'':>12} | {'Prezis 0':>8} | {'Prezis 1':>8}")
+    print(f"{'Real 0':>12} | {matrice[0][0]:>8} | {matrice[0][1]:>8}")
+    print(f"{'Real 1':>12} | {matrice[1][0]:>8} | {matrice[1][1]:>8}")
+
+    return acuratete
+
+
+print("Inceput antrenare")
+
+
+terminal = sys.stdout
+fisier_rezultate = open("rezultate.txt", "w", encoding="utf-8")
+sys.stdout = fisier_rezultate
+print("Rulare din:", datetime.now().strftime("%d.%m.%Y %H:%M:%S"))
+print()
 
 X_antrenare, X_test, y_antrenare, y_test = pregatireDate()
 
@@ -36,17 +104,13 @@ with open("model.json", "w") as fisier:
 
 ponderi, bias = problema.decodeaza_chromosome(best)
 
-corecte = 0
-for i in range(len(X_test)):
-    rezultat = calculeazaRetea(X_test[i], ponderi, bias)
+# rezultatele pe multimea de antrenare 
+afiseazaRezultate("REZULTATE PE MULTIMEA DE ANTRENARE", X_antrenare, y_antrenare, ponderi, bias)
 
-    if rezultat > 0.5:
-        predictie = 1
-    else:
-        predictie = 0
+# rezultatele pe multimea de test 
+afiseazaRezultate("REZULTATE PE MULTIMEA DE TEST", X_test, y_test, ponderi, bias)
 
-    if predictie == y_test[i]:
-        corecte += 1
 
-acuratete_test = corecte/len(X_test)
-print(f"Nr de predictii corecte: {corecte} din {len(X_test)} => Acuratete Predictie: {acuratete_test*100}%")
+sys.stdout = terminal
+fisier_rezultate.close()
+
