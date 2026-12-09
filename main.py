@@ -4,10 +4,20 @@ from retea_neuronala import calculeazaRetea
 import json
 import sys
 from datetime import datetime
+import matplotlib
+matplotlib.use("Agg") 
+import matplotlib.pyplot as plt
+
+
+# parametri algoritm evolutiv
+DIMENSIUNE_POPULATIE = 50
+NUMAR_GENERATII = 100
+RATA_INCRUCISARE = 0.9
+RATA_MUTATIE = 0.1
 
 
 def afiseazaRezultate(titlu, X, y, ponderi, bias, nr_exemple=20):
-    # ruleaza reteaua pe fiecare exemplu si afiseaza rezultatele
+    
     print()
     print("=" * 60)
     print(titlu)
@@ -37,9 +47,9 @@ def afiseazaRezultate(titlu, X, y, ponderi, bias, nr_exemple=20):
 
         linie = f"{i + 1:>5} | {rezultat:>12.4f} | {predictie:>9} | {y[i]:>4} | {stare}"
         if i < nr_exemple:
-            print(linie) # primele exemple se afiseaza mereu
+            print(linie) 
         elif stare == "GRESIT":
-            greseli_neafisate.append(linie) # dupa ele, doar exemplele gresite
+            greseli_neafisate.append(linie) 
 
     if len(greseli_neafisate) > 0:
         print(f" dupa primele {nr_exemple} exemple se afiseaza doar cele gresite ")
@@ -62,6 +72,23 @@ def afiseazaRezultate(titlu, X, y, ponderi, bias, nr_exemple=20):
     return acuratete
 
 
+def deseneazaGrafic(istoric_best, istoric_medie, nume_fisier):
+    # graficul evolutiei fitness ului de la o generatie la alta
+    generatii = list(range(1, len(istoric_best) + 1))
+
+    plt.figure(figsize=(10, 6))
+    plt.plot(generatii, istoric_best, label="Cel mai bun fitness")
+    plt.plot(generatii, istoric_medie, label="Fitness mediu al populatiei")
+    plt.title(f"Evolutia fitness-ului (populatie {DIMENSIUNE_POPULATIE}, "
+              f"incrucisare {RATA_INCRUCISARE}, mutatie {RATA_MUTATIE})")
+    plt.xlabel("Generatia")
+    plt.ylabel("Fitness (acuratete pe antrenare)")
+    plt.grid(True)
+    plt.legend()
+    plt.savefig(nume_fisier)
+    plt.close()
+
+
 print("Inceput antrenare")
 
 
@@ -69,6 +96,12 @@ terminal = sys.stdout
 fisier_rezultate = open("rezultate.txt", "w", encoding="utf-8")
 sys.stdout = fisier_rezultate
 print("Rulare din:", datetime.now().strftime("%d.%m.%Y %H:%M:%S"))
+print()
+print("Parametrii algoritmului evolutiv:")
+print("Dimensiune populatie:", DIMENSIUNE_POPULATIE)
+print("Numar generatii:", NUMAR_GENERATII)
+print("Rata incrucisare:", RATA_INCRUCISARE)
+print("Rata mutatie:", RATA_MUTATIE)
 print()
 
 X_antrenare, X_test, y_antrenare, y_test = pregatireDate()
@@ -85,10 +118,10 @@ ea = EvolutionaryAlgorithm()
 
 best = ea.solve(
     problema,
-    population_size=50,
-    max_generations=100,
-    crossover_rate=0.9,
-    mutation_rate=0.1
+    population_size=DIMENSIUNE_POPULATIE,
+    max_generations=NUMAR_GENERATII,
+    crossover_rate=RATA_INCRUCISARE,
+    mutation_rate=RATA_MUTATIE
 )
 
 model = {
@@ -104,11 +137,15 @@ with open("model.json", "w") as fisier:
 
 ponderi, bias = problema.decodeaza_chromosome(best)
 
-# rezultatele pe multimea de antrenare 
+
 afiseazaRezultate("REZULTATE PE MULTIMEA DE ANTRENARE", X_antrenare, y_antrenare, ponderi, bias)
 
-# rezultatele pe multimea de test 
+
 afiseazaRezultate("REZULTATE PE MULTIMEA DE TEST", X_test, y_test, ponderi, bias)
+
+
+deseneazaGrafic(ea.istoric_best, ea.istoric_medie, "grafic_fitness.png")
+print()
 
 
 sys.stdout = terminal
