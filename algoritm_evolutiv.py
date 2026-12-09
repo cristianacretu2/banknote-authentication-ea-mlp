@@ -18,7 +18,6 @@
 import random
 import math
 from retea_neuronala import calculeazaRetea
-from dataset import pregatireDate, calculeazaMedii, calculeazaDeviatiiStd, standardizareDate
 
 # Interface for optimization problems
 class IOptimizationProblem:
@@ -171,20 +170,3 @@ class EvolutionaryAlgorithm:
             print("Generatia:", generatie + 1, " --- Best Fitness:", best.fitness)
         
         return best
-
-if __name__ == "__main__":
-    # pregatirea datelor
-    X_antrenare, X_test, y_antrenare, y_test = pregatireDate()
-
-    medii = calculeazaMedii(X_antrenare)
-    deviatii = calculeazaDeviatiiStd(X_antrenare, medii)
-    X_antrenare = standardizareDate(X_antrenare, medii, deviatii)
-    X_test = standardizareDate(X_test, medii, deviatii) # se folosesc mediile si deviatiile de la antrenare
-
-    # antrenarea retelei cu algoritmul evolutiv
-    problema = ReteaNeuronala(X_antrenare, y_antrenare)
-
-    ea = EvolutionaryAlgorithm()
-    best = ea.solve(problema, population_size=50, max_generations=100, crossover_rate=0.9, mutation_rate=0.05)
-
-    print("Acuratete finala pe antrenare:", best.fitness)
