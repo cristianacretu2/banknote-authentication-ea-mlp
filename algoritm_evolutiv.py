@@ -60,7 +60,7 @@ class ReteaNeuronala(IOptimizationProblem):
         self.y_antrenare = y_antrenare
 
     def make_chromosome(self):
-        return Chromosome(81, [-1.0]*81, [1.0]*81) #genereaza 81 de val aleatorii in [-1,1]
+        return Chromosome(81, [-1.0]*81, [1.0]*81) # genereaza 81 de val aleatorii in [-1, 1]
     
     def decodeaza_chromosome(self, chromosome):
         gene = chromosome.genes
@@ -148,6 +148,10 @@ class EvolutionaryAlgorithm:
         
         best = Selection.get_best(population).__copy__()
 
+        # istoricul fitness ului pe generatii, folosit pt grafic
+        self.istoric_best = []
+        self.istoric_medie = []
+
         for generatie in range(max_generations):
             new_population = []
             new_population.append(best.__copy__())
@@ -168,5 +172,11 @@ class EvolutionaryAlgorithm:
             if currentBest.fitness > best.fitness:
                 best = currentBest.__copy__()
             print("Generatia:", generatie + 1, " --- Best Fitness:", best.fitness)
+
+            suma_fitness = 0
+            for individ in population:
+                suma_fitness += individ.fitness
+            self.istoric_best.append(best.fitness)
+            self.istoric_medie.append(suma_fitness / len(population))
         
         return best
